@@ -259,8 +259,16 @@
 
   /* ---------- Start ---------- */
 
-  $("reset").addEventListener("click", () => {
-    if (!confirm("Fortschritt wirklich löschen?")) return;
+  // Erster Klick fragt nach, zweiter Klick löscht.
+  const reset = $("reset");
+  const askReset = (on) => {
+    reset.classList.toggle("ask", on);
+    reset.textContent = on ? "Wirklich löschen? Noch einmal klicken" : "Fortschritt löschen";
+  };
+  reset.addEventListener("blur", () => askReset(false));
+  reset.addEventListener("click", () => {
+    if (!reset.classList.contains("ask")) return askReset(true);
+    askReset(false);
     state.found = []; state.done = [];
     save(); renderMail(); renderLayers();
   });
