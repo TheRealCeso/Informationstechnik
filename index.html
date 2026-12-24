@@ -11,14 +11,14 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <a class="skip" href="#ebenen">Zu den Themen springen</a>
+  <a class="skip" href="#lernen">Turm überspringen</a>
 
   <header class="top">
     <a class="brand" href="#start">
       <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4l12 5.5L16 15 4 9.500z" fill="#1238ff"/><path d="M4 16l12 5.500L28 16M4 22.500L16 28l12-5.500" fill="none" stroke="currentColor" stroke-width="3"/></svg>Bollwerk</a>
     <nav aria-label="Hauptnavigation">
       <a href="#start">Turm</a>
-      <a href="#ebenen">Themen</a>
+      <a href="#lernen">Mehr lernen</a>
       <a href="#ernstfall">Ernstfall</a>
     </nav>
     <p class="progress"><span id="progress-text"></span><span class="progress-bar" id="progress-bar" aria-hidden="true"></span></p>
@@ -57,11 +57,11 @@
       </div>
     </section>
 
-    <section class="layers" id="ebenen" aria-labelledby="layers-title">
-      <h2 id="layers-title">Das lernst du auf jeder Ebene</h2>
-      <p class="layers-lead">Erst, wie sie funktioniert. Dann, wie sie angegriffen wird. Den Einstieg macht je eine Frage, die ganzen Lektionen folgen.</p>
-      <div class="row-head" aria-hidden="true"><span>Ebene</span><span>So funktioniert es</span><span>So wird es angegriffen</span></div>
-      <ul id="rows"></ul>
+    <section class="more" id="lernen" aria-labelledby="more-title">
+      <h2 id="more-title">Du möchtest mehr lernen?</h2>
+      <!-- Platzhalter: führt später zu den Lektionen -->
+      <button type="button" class="push" id="more-btn"><span>Dann drück jetzt hier drauf</span></button>
+      <p class="more-note" id="more-note" role="status"></p>
     </section>
 
     <section class="emergency" id="ernstfall" aria-labelledby="emergency-title">

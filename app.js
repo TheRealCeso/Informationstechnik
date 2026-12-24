@@ -45,19 +45,11 @@
     return -1;
   };
 
-  /* ---------- Beschriftungen und Tabelle ---------- */
+  /* ---------- Beschriftungen ---------- */
 
   $("labels").innerHTML = LAYERS.map((l) => `<button type="button" class="label"><b>${l.name}</b><span></span></button>`).join("");
-  $("rows").innerHTML = LAYERS.map((l) => `
-    <li><button type="button" class="row">
-      <b class="row-name">${l.name}</b>
-      <span data-label="Funktion">${l.how}</span>
-      <span data-label="Angriffe">${l.attacks.join(", ")}</span>
-      <span class="row-state"></span>
-    </button></li>`).join("");
-  const labels = [...document.querySelectorAll(".label")], rows = [...document.querySelectorAll(".row")];
+  const labels = [...document.querySelectorAll(".label")];
   labels.forEach((el, i) => el.addEventListener("click", () => open(i)));
-  rows.forEach((el, i) => el.addEventListener("click", () => open(i)));
 
   /* ---------- Turm ---------- */
 
@@ -84,7 +76,6 @@
     $("progress-text").textContent = `${n} von ${LAYERS.length} gesichert`;
     $("progress-bar").innerHTML = LAYERS.map((_, i) => `<i class="${isDone(i) ? "on" : ""}"></i>`).join("");
     labels.forEach((el, i) => { el.classList.toggle("safe", isDone(i)); el.lastChild.textContent = isDone(i) ? "Gesichert" : "Ungeschützt"; });
-    rows.forEach((el, i) => { el.classList.toggle("safe", isDone(i)); el.lastElementChild.textContent = isDone(i) ? "Gesichert" : "Sichern"; });
     $("title").textContent = all ? "Dein Turm hält." : "Dein Turm wird angegriffen.";
     $("lead").textContent = all
       ? "Alle sechs Ebenen sind gesichert. Lehn dich zurück und schau zu, wie die Angriffe abprallen."
@@ -171,6 +162,9 @@
   const showPause = () => { pause.textContent = tower && tower.paused ? "Angriffe starten" : "Angriffe pausieren"; };
   pause.addEventListener("click", () => { tower.pause(!tower.paused); showPause(); });
   showPause();
+
+  // Platzhalter, bis es die Lektionen gibt.
+  $("more-btn").addEventListener("click", () => { $("more-note").textContent = "Hier geht es bald zu den Lektionen."; });
 
   // Erster Klick fragt nach, zweiter Klick löscht.
   const reset = $("reset");
