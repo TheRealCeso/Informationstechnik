@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gegenlicht: IT und Cyber Security lernen</title>
+  <meta name="description" content="Lerne IT und Cyber Security, indem du selbst prüfst: gefälschte Mails, Passwörter, Netzwerke und mehr.">
+  <meta name="theme-color" content="#dfece2">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b4a3e'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23e4ff5a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#inhalt">Zum Inhalt springen</a>
+
+  <header class="top">
+    <a class="brand" href="#start"><span class="brand-lamp" aria-hidden="true"></span>Gegenlicht</a>
+    <nav aria-label="Hauptnavigation">
+      <a href="#start">Mail prüfen</a>
+      <a href="#ebenen">Themen</a>
+      <a href="#ernstfall">Ernstfall</a>
+    </nav>
+    <p class="progress">
+      <span class="progress-text" id="progress-text">0 von 7 geprüft</span>
+      <span class="progress-track" aria-hidden="true"><span id="progress-bar"></span></span>
+    </p>
+  </header>
+
+  <main id="inhalt">
+    <section class="hero" id="start" aria-labelledby="hero-title">
+      <svg class="hero-art" id="hero-art" viewBox="-500 -500 1000 1000" aria-hidden="true"></svg>
+
+      <div class="hero-text">
+        <h1 id="hero-title">Halt die Mail ins UV-Licht.</h1>
+        <p class="lead">Hier lernst du IT und Cyber Security, indem du selbst prüfst. In dieser Mail stecken fünf Fallen. Leuchte sie ab und klick an, was gefälscht ist.</p>
+      </div>
+
+      <div class="mail-wrap">
+        <div class="mail-stage" id="mail-stage">
+          <div class="mail" id="mail" role="group" aria-label="Verdächtige Übungs-Mail">
+            <div class="mail-head">
+              <span class="mail-logo" aria-hidden="true">F</span>
+              <button class="part p-sender" type="button" data-id="sender" data-uv="info@flinkbote-zoll.example"><span>Flinkbote Kundenservice</span></button>
+              <button class="part p-date" type="button" data-id="date" data-uv="Echt"><span>Heute, 09:41</span></button>
+            </div>
+            <div class="mail-subject">Dein Paket wartet auf dich</div>
+            <div class="mail-body">
+              <button class="part" type="button" data-id="greeting" data-uv="Kennt deinen Namen nicht"><span>Sehr geehrter Kunde,</span></button>
+              <p>wir konnten dein Paket nicht zustellen. Es fehlt noch eine kleine Zollgebühr.</p>
+              <button class="part" type="button" data-id="number" data-uv="Unauffällig, beweist aber nichts"><span>Sendungsnummer FB 4471 0932 18</span></button>
+              <button class="part" type="button" data-id="deadline" data-uv="Frist ist erfunden. Sie soll dich hetzen."><span>Zahle innerhalb von 2 Stunden, sonst geht es zurück.</span></button>
+              <button class="part p-cta" type="button" data-id="link" data-uv="karte-pruefen.example/login"><span>Jetzt 1,99 € bezahlen</span></button>
+              <button class="part p-file" type="button" data-id="file" data-uv="Rechnung.pdf.exe"><span>Rechnung.pdf</span></button>
+            </div>
+          </div>
+          <div class="lamp" id="lamp" aria-hidden="true"><i id="lamp-handle"></i></div>
+        </div>
+      </div>
+
+      <div class="finds">
+        <div class="finds-count">
+          <strong id="finds-text">0 von 5 Fallen gefunden</strong>
+          <span class="pips" id="pips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        </div>
+        <div class="verdict idle" id="verdict" role="status">
+          <strong>Noch nichts markiert</strong>
+          <p>Unter der Lampe siehst du, was die Mail versteckt.</p>
+        </div>
+        <a class="btn" id="hero-next" href="#ebenen" hidden>Weiter zu den Themen</a>
+      </div>
+    </section>
+
+    <section class="layers" id="ebenen" aria-labelledby="layers-title">
+      <div class="layers-intro">
+        <h2 id="layers-title">Sechs Ebenen, vom Menschen bis zur Hardware</h2>
+        <p>Auf jeder Ebene lernst du zwei Dinge: wie sie funktioniert und wie sie angegriffen wird. Zum Einstieg gibt es je eine Frage. Die ganzen Lektionen folgen.</p>
+      </div>
+      <div class="layer-head" aria-hidden="true">
+        <span></span><span>Ebene</span><span>So funktioniert es</span><span>So wird es angegriffen</span><span></span>
+      </div>
+      <div id="layer-list"></div>
+    </section>
+
+    <section class="emergency" id="ernstfall" aria-labelledby="emergency-title">
+      <h2 id="emergency-title">Schon draufgeklickt?</h2>
+      <ol>
+        <li><strong>Verbindung trennen</strong><p>WLAN aus, Netzwerkkabel raus. Das Gerät anlassen, damit Spuren erhalten bleiben.</p></li>
+        <li><strong>Passwort ändern</strong><p>Von einem anderen Gerät aus. Zuerst das Mail-Konto, dann alle Konten mit demselben Passwort.</p></li>
+        <li><strong>Bescheid sagen</strong><p>In Schule oder Betrieb der IT. Bei Kartendaten der Bank oder dem Sperr-Notruf <a href="tel:116116">116 116</a>.</p></li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Dein Fortschritt wird nur in diesem Browser gespeichert.</p>
+    <button type="button" id="reset">Fortschritt löschen</button>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
