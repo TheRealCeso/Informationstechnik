@@ -163,9 +163,6 @@
   pause.addEventListener("click", () => { tower.pause(!tower.paused); showPause(); });
   showPause();
 
-  // Platzhalter, bis es die Lektionen gibt.
-  $("more-btn").addEventListener("click", () => { $("more-note").textContent = "Hier geht es bald zu den Lektionen."; });
-
   // Erster Klick fragt nach, zweiter Klick löscht.
   const reset = $("reset");
   const askReset = (on) => {
@@ -177,6 +174,7 @@
     if (!reset.classList.contains("ask")) return askReset(true);
     askReset(false);
     clearAll();
+    dispatchEvent(new Event("bollwerk:reset"));
   });
 
   render();

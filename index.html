@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bollwerk: IT und Cyber Security lernen</title>
-  <meta name="claude:search" content="Startseite einer deutschen Lern-App für IT und Cyber Security. Ein 3D-Turm aus sechs Ebenen, vom Menschen bis zur Hardware, wird von Viren angegriffen. Man sichert jede Ebene mit einer Quizfrage. Gelber Grund, weiße und blaue Platten, rote Viren.">
+  <meta name="claude:search" content="Startseite einer deutschen Lern-App für IT und Cyber Security. Ein 3D-Turm aus sechs Ebenen, vom Menschen bis zur Hardware, wird von Viren angegriffen. Man sichert jede Ebene mit einer Quizfrage. Dazu gibt es 30 Aufgaben, etwa Code knacken, Bits schalten und Firewall spielen. Gelber Grund, weiße und blaue Platten, rote Viren.">
   <meta name="description" content="Lerne IT und Cyber Security: Sichere sechs Ebenen, vom Menschen bis zur Hardware, gegen Angriffe.">
   <meta name="theme-color" content="#ffc91f">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffc91f'/%3E%3Cpath d='M16 5l11 5-11 5L5 10z' fill='%231238ff'/%3E%3Cpath d='M5 16l11 5 11-5M5 22l11 5 11-5' fill='none' stroke='%2317140c' stroke-width='2.6'/%3E%3C/svg%3E">
@@ -18,13 +18,14 @@
       <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4l12 5.5L16 15 4 9.500z" fill="#1238ff"/><path d="M4 16l12 5.500L28 16M4 22.500L16 28l12-5.500" fill="none" stroke="currentColor" stroke-width="3"/></svg>Bollwerk</a>
     <nav aria-label="Hauptnavigation">
       <a href="#start">Turm</a>
-      <a href="#lernen">Mehr lernen</a>
+      <a href="#aufgaben">Aufgaben</a>
       <a href="#ernstfall">Ernstfall</a>
     </nav>
-    <p class="progress"><span id="progress-text"></span><span class="progress-bar" id="progress-bar" aria-hidden="true"></span></p>
+    <p class="progress t-only"><span id="t-progress"></span></p>
+    <p class="progress home-only"><span id="progress-text"></span><span class="progress-bar" id="progress-bar" aria-hidden="true"></span></p>
   </header>
 
-  <main>
+  <main id="home">
     <section class="hero" id="hero" aria-label="Turm sichern">
       <span id="start" class="anchor"></span>
       <div class="copy">
@@ -59,9 +60,7 @@
 
     <section class="more" id="lernen" aria-labelledby="more-title">
       <h2 id="more-title">Du möchtest mehr lernen?</h2>
-      <!-- Platzhalter: führt später zu den Lektionen -->
-      <button type="button" class="push" id="more-btn"><span>Dann drück jetzt hier drauf</span></button>
-      <p class="more-note" id="more-note" role="status"></p>
+      <a class="push" href="#aufgaben"><span>Dann drück jetzt hier drauf</span></a>
     </section>
 
     <section class="emergency" id="ernstfall" aria-labelledby="emergency-title">
@@ -74,6 +73,26 @@
     </section>
   </main>
 
+  <main id="tasks" class="t-list" hidden>
+    <div class="t-intro">
+      <h1 id="t-title" tabindex="-1">30 Aufgaben für dich</h1>
+      <p class="lead" id="t-lead"></p>
+      <a class="btn" id="t-go" href="#aufgaben"></a>
+    </div>
+    <div class="t-filter" id="t-filter" role="group" aria-label="Nach Ebene filtern"></div>
+    <div id="t-groups"></div>
+  </main>
+
+  <main id="task" class="t-play" hidden>
+    <a class="back" href="#aufgaben">Alle Aufgaben</a>
+    <p class="t-where" id="t-where"></p>
+    <h1 id="t-name" tabindex="-1"></h1>
+    <p class="question" id="t-q"></p>
+    <div id="t-area"></div>
+    <p class="t-note" id="t-note" role="status"></p>
+    <a class="btn" id="t-next" href="#aufgaben" hidden></a>
+  </main>
+
   <footer class="foot">
     <p>Dein Fortschritt wird nur in diesem Browser gespeichert.</p>
     <button type="button" id="reset">Fortschritt löschen</button>
@@ -82,5 +101,6 @@
   <script src="vendor/three.min.js"></script>
   <script src="tower.js"></script>
   <script src="app.js"></script>
+  <script src="tasks.js"></script>
 </body>
 </html>
