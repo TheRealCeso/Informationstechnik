@@ -27,7 +27,9 @@ window.createTower = function createTower(options) {
   /* ---------- Bausteine ---------- */
 
   const mat = (color, extra) => new T.MeshStandardMaterial({ color, roughness: 0.55, ...extra });
-  const INK = mat(0x17140c), WHITE = mat(0xffffff), YEL = mat(0xffc20e), GREY = mat(0xb9b4a6), RED = mat(0xe8102e, { emissive: 0x5a0010 });
+  const BLACK = mat(0x17140c), SNOW = mat(0xffffff), ICE = mat(0x8fcdf5);
+  let INK = BLACK, WHITE = SNOW; // je Ebene umgeschaltet, damit Modelle auf dunklen Platten sichtbar bleiben
+  const YEL = mat(0xffc20e), GREY = mat(0xb9b4a6), RED = mat(0xe8102e, { emissive: 0x5a0010 });
   const mesh = (geo, m, x = 0, y = 0, z = 0, parent) => {
     const o = new T.Mesh(geo, m);
     o.position.set(x, y, z);
@@ -182,12 +184,18 @@ window.createTower = function createTower(options) {
   const tower = new T.Group();
   scene.add(tower);
   const plateGeo = slab(4.4, 4.4, 0.22, 0.45), shieldGeo = slab(4.75, 4.75, 1.45, 0.55);
+  const rimGeo = slab(4.68, 4.68, 0.1, 0.5);
   const C_OPEN = new T.Color(0xffffff), C_SAFE = new T.Color(0x1238ff);
+  // Blauverlauf von oben (hell) nach unten (dunkel)
+  const SHADES = [0xbfe0f7, 0x7cc4f0, 0x2fa3e0, 0x1b6cd6, 0x1440ae, 0x0c2256];
   const layers = attacks.map((_, i) => {
     const g = new T.Group(), items = new T.Group();
-    const plateMat = mat(0xffffff, { emissive: 0xe8102e, emissiveIntensity: 0 });
-    const plate = mesh(plateGeo, plateMat, 0, -0.25, 0, g);
-    plate.userData.layer = i;
+    const dark = i >= 4;
+    INK = dark ? SNOW : BLACK;
+    WHITE = dark ? ICE : SNOW;
+    const plateMat = mat(SHADES[i], { emissive: 0xe8102e, emissiveIntensity: 0 });
+    mesh(plateGeo, plateMat, 0, -0.25, 0, g);
+    const rim = mesh(rimGeo, SNOW, 0, -0.19, 0, g);
     const shieldMat = mat(0xffffff, { transparent: true, opacity: 0, depthWrite: false });
     const shield = mesh(shieldGeo, shieldMat, 0, -0.32, 0, g);
     shield.castShadow = shield.receiveShadow = false;
@@ -195,7 +203,7 @@ window.createTower = function createTower(options) {
     g.add(items);
     const animate = MODELS[i](items);
     tower.add(g);
-    return { g, items, plateMat, shield, shieldMat, animate, safe: false, y: (N - 1 - i) * GAP, flash: 0, glow: 0, shake: 0, hop: 0, hopV: 0 };
+    return { g, items, plateMat, rim, shield, shieldMat, animate, safe: false, edge: 0, y: (N - 1 - i) * GAP, flash: 0, glow: 0, shake: 0, hop: 0, hopV: 0 };
   });
   const floor = new T.Mesh(new T.PlaneGeometry(60, 60), new T.ShadowMaterial({ color: 0x7a4b00, opacity: 0.28 }));
   floor.rotation.x = -Math.PI / 2;
@@ -298,9 +306,11 @@ window.createTower = function createTower(options) {
       L.hopV -= 14 * dt; L.hop = Math.max(0, L.hop + L.hopV * dt); if (L.hop === 0) L.hopV = 0;
       L.g.position.set(Math.sin(time * 55) * 0.13 * L.shake, L.y + L.off + (1 - bounce(p)) * 13, 0);
       L.items.position.y = L.hop;
-      L.plateMat.color.lerp(L.safe ? C_SAFE : C_OPEN, still ? 1 : 1 - Math.exp(-6 * dt));
+      L.edge = damp(L.edge, L.safe ? 1 : 0, 6, dt); // weißer Rand = gesichert
+      L.rim.visible = L.edge > 0.02;
+      L.rim.scale.set(0.93 + 0.07 * L.edge, 1, 0.93 + 0.07 * L.edge);
       L.plateMat.emissiveIntensity = L.flash;
-      L.shieldMat.opacity = (L.safe ? 0.1 : 0) + L.glow * 0.6;
+      L.shieldMat.opacity = (L.safe ? 0.05 : 0) + L.glow * 0.6;
       L.shieldMat.color.copy(C_OPEN).lerp(C_SAFE, Math.min(1, L.glow * 1.3));
       L.shield.visible = L.shieldMat.opacity > 0.005;
       L.shield.scale.setScalar(1 + L.glow * 0.05);
