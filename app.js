@@ -97,7 +97,8 @@
     $("p-answers").innerHTML = l.a.map((a) => `<button type="button" class="answer">${a}</button>`).join("");
     [...$("p-answers").children].forEach((b, n) => b.addEventListener("click", () => answer(n, b)));
     $("p-feedback").textContent = "";
-    $("p-next").hidden = $("p-case").hidden = true;
+    $("p-next").hidden = $("p-case").hidden = $("p-topic").hidden = true;
+    $("p-topic").href = `#thema-${l.id}`;
     $("p-case").href = `#fall-${l.fall}`;
     if (ok) showSolved();
     if (tower) tower.select(i);
@@ -135,7 +136,7 @@
     const l = LAYERS[current], next = nextOpen(current);
     [...$("p-answers").children].forEach((b, n) => { b.disabled = true; b.className = `answer ${n === l.right ? "right" : "off"}`; });
     $("p-feedback").textContent = `Richtig. ${l.why}`;
-    $("p-next").hidden = $("p-case").hidden = false;
+    $("p-next").hidden = $("p-case").hidden = $("p-topic").hidden = false;
     $("p-next").textContent = next < 0 ? "Turm ansehen" : `Weiter: ${LAYERS[next].name}`;
   }
 

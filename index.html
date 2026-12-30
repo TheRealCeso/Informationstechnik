@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bollwerk: IT und Cyber Security lernen</title>
-  <meta name="claude:search" content="Startseite einer deutschen Lern-App für IT und Cyber Security. Ein 3D-Turm aus sechs Ebenen, vom Menschen bis zur Hardware, wird von Viren angegriffen. Man sichert jede Ebene mit einer Quizfrage. Dazu: zwölf echte Cyber-Fälle auf dem Weg vom Laien zum Boss, ein Endgegner und 30 Aufgaben. Gelber Grund, weiße und blaue Platten, rote Viren.">
+  <meta name="claude:search" content="Startseite einer deutschen Lern-App für IT und Cyber Security. Ein 3D-Turm aus sechs Ebenen, vom Menschen bis zur Hardware, wird von Viren angegriffen. Man sichert jede Ebene mit einer Quizfrage. Dazu: zwölf echte Cyber-Fälle auf dem Weg vom Laien zum Boss, ein Endgegner und 14 Themen mit 70 Aufgaben. Gelber Grund, weiße und blaue Platten, rote Viren.">
   <meta name="description" content="Lerne IT und Cyber Security: Sichere sechs Ebenen, vom Menschen bis zur Hardware, gegen Angriffe.">
   <meta name="theme-color" content="#ffc91f">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffc91f'/%3E%3Cpath d='M16 5l11 5-11 5L5 10z' fill='%231238ff'/%3E%3Cpath d='M5 16l11 5 11-5M5 22l11 5 11-5' fill='none' stroke='%2317140c' stroke-width='2.6'/%3E%3C/svg%3E">
@@ -19,7 +19,7 @@
     <nav aria-label="Hauptnavigation">
       <a href="#start">Turm</a>
       <a href="#weg">Zum Boss</a>
-      <a href="#aufgaben">Aufgaben</a>
+      <a href="#aufgaben">Themen</a>
       <a href="#ernstfall">Ernstfall</a>
     </nav>
     <p class="progress app-only" id="view-progress"></p>
@@ -49,7 +49,8 @@
           <div class="answers" id="p-answers"></div>
           <p class="feedback" id="p-feedback" role="status"></p>
           <button type="button" class="btn" id="p-next" hidden></button>
-          <a class="p-case" id="p-case" href="#weg" hidden>Echter Fall dazu</a>
+          <a class="p-case" id="p-case" href="#weg" hidden>Echter Fall</a>
+          <a class="p-case" id="p-topic" href="#aufgaben" hidden>Mehr dazu</a>
         </div>
       </div>
 
@@ -87,16 +88,34 @@
 
   <main id="tasks" class="t-list" hidden>
     <div class="t-intro">
-      <h1 id="t-title" tabindex="-1">30 Aufgaben für dich</h1>
+      <h1 id="t-title" tabindex="-1"></h1>
       <p class="lead" id="t-lead"></p>
       <a class="btn" id="t-go" href="#aufgaben"></a>
     </div>
-    <div class="t-filter" id="t-filter" role="group" aria-label="Nach Ebene filtern"></div>
     <div id="t-groups"></div>
   </main>
 
+  <main id="topic" class="t-list" hidden>
+    <a class="back" href="#aufgaben">Alle Themen</a>
+    <div class="s-head">
+      <div class="s-icon" id="s-icon"></div>
+      <div>
+        <h1 id="s-name" tabindex="-1"></h1>
+        <p class="lead" id="s-intro"></p>
+      </div>
+    </div>
+    <section class="t-group"><h2>Fünf Aufgaben</h2><p id="s-count"></p><ul id="s-tasks"></ul></section>
+    <section class="s-real">
+      <h2>Wirklich passiert</h2>
+      <p id="s-real"></p>
+      <p class="s-src" id="s-src">Quellen</p>
+      <ul id="s-links"></ul>
+    </section>
+    <a class="btn" id="s-next" href="#aufgaben"></a>
+  </main>
+
   <main id="task" class="t-play" hidden>
-    <a class="back" href="#aufgaben">Alle Aufgaben</a>
+    <a class="back" id="t-back" href="#aufgaben"></a>
     <p class="t-where" id="t-where"></p>
     <h1 id="t-name" tabindex="-1"></h1>
     <p class="question" id="t-q"></p>
@@ -200,6 +219,7 @@
   <script src="vendor/three.min.js"></script>
   <script src="tower.js"></script>
   <script src="app.js"></script>
+  <script src="topics.js"></script>
   <script src="tasks.js"></script>
   <script src="cases.js"></script>
   <script src="path.js"></script>

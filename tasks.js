@@ -1,156 +1,28 @@
-/* Aufgabenseite: 30 Aufgaben in acht Spielarten. Neue Aufgaben einfach in TASKS ergänzen. */
+/* Themen-Übersicht, Themenseiten und die Spielarten der Aufgaben. Alle Inhalte stehen in topics.js. */
 (() => {
   "use strict";
   const { $, el, shuffle, shake, confetti } = Kit;
 
-  const AREAS = { mensch: "Mensch", web: "Web und Apps", konten: "Konten und Passwörter", netzwerk: "Netzwerk", system: "Betriebssystem", hardware: "Hardware" };
+  const TOPICS = window.TOPICS;
   const KINDS = {
     choice: ["Quiz", '<path d="M4 8h32M4 20h32M4 32h32" stroke-width="7" opacity=".3"/><path d="M4 20h32" stroke-width="7"/>'],
-    sort: ["Entscheiden", '<path d="M17 8L6 20l11 12M23 8l11 12-11 12" stroke-width="5"/>'],
+    sort: ["Entscheiden", '<path d="M13 11L4 20l9 9M27 11l9 9-9 9M5 20h30" stroke-width="5"/>'],
     order: ["Reihenfolge", '<path d="M5 33h30M5 21h20M5 9h10" stroke-width="7"/>'],
     match: ["Zuordnen", '<path d="M8 9l24 22M8 31L32 9" stroke-width="4"/><path d="M8 9h.01M32 31h.01M8 31h.01M32 9h.01" stroke-width="11"/>'],
     pick: ["Finden", '<circle cx="17" cy="17" r="11" stroke-width="5"/><path d="M26 26l9 9" stroke-width="7"/>'],
     bits: ["Bits schalten", '<rect x="5" y="6" width="12" height="28" rx="6" stroke-width="4"/><path d="M11 13h.01" stroke-width="8"/><rect x="23" y="6" width="12" height="28" rx="6" stroke-width="4"/><path d="M29 27h.01" stroke-width="8"/>'],
     caesar: ["Code knacken", '<rect x="7" y="18" width="26" height="17" rx="3" stroke-width="5"/><path d="M13 18v-5a7 7 0 0 1 14 0" stroke-width="5"/>'],
     password: ["Bauen", '<path d="M5 20h.01M15 20h.01M25 20h.01M35 20h.01" stroke-width="8"/>'],
+    robot: ["Programmieren", '<path d="M8 35V19a8 8 0 0 1 8-8h15M23 3l8 8-8 8" stroke-width="5"/>'],
+    hash: ["Ausprobieren", '<path d="M14 5l-3 30M29 5l-3 30M5 14h31M4 26h31" stroke-width="5"/>'],
   };
 
-  /* ---------- Aufgaben ----------
-     choice:   a (Antworten), right (Index)
-     sort:     labels [links, rechts], items [Text, 0|1, Begründung]
-     order:    items in richtiger Reihenfolge
-     match:    pairs [Begriff, Bedeutung]
-     pick:     items [Text, gesucht?], look: "log" | "url"
-     bits:     target 0–255
-     caesar:   plain, shift                                            */
-
-  const TASKS = [
-    { area: "mensch", kind: "sort", title: "Betrug oder nicht?", q: "Diese Nachrichten landen auf deinem Handy. Was ist Betrug?", labels: ["Unverdächtig", "Betrug"], items: [
-      ["Ihr Konto wird in 24 Stunden gesperrt. Jetzt bestätigen: konto-pruefung.example", 1, "Drohung, Zeitdruck und ein fremder Link. Banken fragen so nicht nach deinen Daten."],
-      ["Erinnerung: Ihr Zahnarzttermin ist morgen um 10 Uhr. Absagen bitte telefonisch.", 0, "Kein Link, keine Datenabfrage, kein Druck."],
-      ["Hallo Mama, mein Handy ist kaputt. Das ist meine neue Nummer, schreib mir da.", 1, "Ein bekannter Trick. Ruf die alte Nummer an, bevor du irgendetwas tust."],
-      ["Du meldest dich gerade selbst an und bekommst: Dein Code ist 482 913. Gib ihn nicht weiter.", 0, "Du hast den Code selbst angefordert. Kommt so ein Code ohne dein Zutun, versucht jemand, in dein Konto zu kommen."],
-      ["Glückwunsch, du hast ein neues Handy gewonnen! Zahle nur 2 € Versand.", 1, "Es geht um deine Kartendaten, nicht um die 2 €."]],
-      why: "Druck, Drohungen, Gewinne und fremde Links sind die häufigsten Warnzeichen." },
-    { area: "mensch", kind: "pick", title: "Drei Fehler in der Mail", q: "Drei Stellen in dieser Mail sind verdächtig. Markiere sie.", items: [
-      ["Von: IT-Support <hilfe@it-support-team.example>, obwohl eure Firma eine andere Adresse nutzt", 1], ["Datum: Dienstag, 10:24 Uhr", 0], ["Betreff: Wartung am Wochenende", 0],
-      ["Bitte antworte mit deinem Passwort, damit wir dein Konto umziehen können.", 1], ["Die Wartung dauert etwa zwei Stunden.", 0], ["Ohne Antwort bis 12 Uhr wird dein Konto gelöscht.", 1]],
-      why: "Fremde Absenderadresse, Frage nach dem Passwort und Zeitdruck. Eine echte IT-Abteilung braucht dein Passwort nie." },
-    { area: "mensch", kind: "order", title: "Verdächtige Mail melden", q: "Du bekommst im Betrieb eine verdächtige Mail. Was machst du der Reihe nach?", items: ["Nichts anklicken und nicht antworten", "Absender und Linkziel genau ansehen", "Der IT melden", "Mail löschen, wenn die IT sie nicht mehr braucht"],
-      why: "Gelöscht wird erst am Schluss. Die IT kann mit der Mail andere warnen und den Absender sperren." },
-    { area: "mensch", kind: "match", title: "Phishing hat Geschwister", q: "Welcher Betrug läuft über welchen Weg?", pairs: [["Phishing", "Gefälschte E-Mail"], ["Smishing", "Gefälschte SMS"], ["Vishing", "Betrug am Telefon"], ["Quishing", "Manipulierter QR-Code"]],
-      why: "Der Trick ist immer derselbe: Jemand gibt sich als vertrauenswürdig aus, damit du Daten verrätst." },
-    { area: "mensch", kind: "choice", title: "Die Tür aufhalten", q: "Jemand mit vollen Händen bittet dich, die Firmentür aufzuhalten. Du kennst die Person nicht. Wie heißt dieser Trick?", a: ["Spoofing", "Tailgating", "Shoulder Surfing"], right: 1,
-      why: "Beim Tailgating schlüpft jemand hinter Berechtigten durch die Tür. Freundlich zum Empfang begleiten ist besser als aufhalten." },
-
-    { area: "web", kind: "pick", look: "url", title: "Wem gehört die Seite?", q: "Welcher Teil dieser Adresse verrät, wem die Seite wirklich gehört?", items: [["https://", 0], ["meinebank.", 0], ["sicher-login.example", 1], ["/meinebank/anmelden", 0]],
-      why: "Entscheidend ist der Teil direkt vor dem ersten einzelnen Schrägstrich. Alles davor und dahinter kann der Betreiber frei wählen." },
-    { area: "web", kind: "sort", title: "Echter Link oder Kopie?", q: "Du kaufst bei shop.example ein. Welche Links gehören wirklich dazu?", labels: ["Gehört dazu", "Fälschung"], items: [
-      ["https://shop.example/angebote", 0, "Genau die richtige Domain."],
-      ["https://shop.example.gewinn.example/", 1, "Die Seite gehört gewinn.example. Der vordere Teil ist nur Tarnung."],
-      ["https://hilfe.shop.example/kontakt", 0, "hilfe ist eine Unterseite, die nur shop.example anlegen kann."],
-      ["https://sh0p.example/login", 1, "Hier steht eine Null statt des Buchstabens o."],
-      ["https://shop-kundenservice.example/", 1, "Der Bindestrich macht daraus eine ganz andere Domain."]],
-      why: "Lies die Domain von rechts nach links. Dort steht, wem die Seite gehört." },
-    { area: "web", kind: "match", title: "Was sagt der Server?", q: "Ordne die Antworten eines Webservers zu.", pairs: [["200", "Alles in Ordnung"], ["403", "Zugriff verboten"], ["404", "Seite nicht gefunden"], ["500", "Fehler im Server"]],
-      why: "Codes mit 2 bedeuten Erfolg, mit 4 liegt der Fehler bei der Anfrage, mit 5 beim Server." },
-    { area: "web", kind: "order", title: "Eine Seite wird geladen", q: "Du tippst eine Adresse ein. Was passiert der Reihe nach?", items: ["DNS findet die IP-Adresse", "Der Browser baut eine verschlüsselte Verbindung auf", "Der Browser fordert die Seite an", "Der Server schickt die Seite", "Der Browser zeigt sie an"],
-      why: "Das alles dauert meist weniger als eine Sekunde." },
-    { area: "web", kind: "choice", title: "SQL-Injection stoppen", q: "Ein Angreifer tippt Datenbankbefehle in ein Suchfeld. Was schützt am besten?", a: ["Das Eingabefeld kürzer machen", "HTTPS einschalten", "Prepared Statements verwenden"], right: 2,
-      why: "Prepared Statements trennen Befehl und Eingabe. So bleibt Text immer nur Text und wird nie ausgeführt." },
-
-    { area: "konten", kind: "password", title: "Bau ein starkes Passwort", q: "Denk dir ein Passwort aus, das alle drei Regeln erfüllt.",
-      why: "Lange Passwörter aus zufälligen Wörtern sind stark und gut zu merken. Noch besser: Ein Passwort-Manager denkt sie sich für dich aus." },
-    { area: "konten", kind: "match", title: "Drei Arten von Beweisen", q: "Womit beweist du beim Anmelden, dass du es bist?", pairs: [["Etwas, das du weißt", "PIN"], ["Etwas, das du hast", "Sicherheitsschlüssel"], ["Etwas, das du bist", "Fingerabdruck"]],
-      why: "Zwei-Faktor-Anmeldung kombiniert zwei verschiedene Arten. Zwei Passwörter sind also kein zweiter Faktor." },
-    { area: "konten", kind: "order", title: "Konto gekapert", q: "Jemand ist in deinem Konto. Was machst du der Reihe nach?", items: ["Passwort über die echte Website ändern", "Alle anderen Geräte abmelden", "Zweiten Faktor einschalten", "Deine Kontakte warnen"],
-      why: "Erst sperrst du den Angreifer aus, dann sicherst du das Konto ab, dann hilfst du den anderen." },
-    { area: "konten", kind: "choice", title: "Wozu Salz im Hash?", q: "Websites mischen vor dem Hashen einen Zufallswert ins Passwort, das „Salt“. Wozu?", a: ["Damit gleiche Passwörter verschiedene Hashes ergeben", "Damit man das Passwort später wieder auslesen kann", "Damit das Anmelden schneller geht"], right: 0,
-      why: "Ohne Salt erkennt man gleiche Passwörter sofort am gleichen Hash und kann fertige Tabellen zum Knacken nutzen." },
-    { area: "konten", kind: "caesar", title: "Knack den Geheimtext", q: "Caesar hat jeden Buchstaben gleich weit im Alphabet verschoben. Schieb zurück, bis du den Satz lesen kannst.", plain: "EIN PASSWORT PRO KONTO", shift: 7,
-      why: "Es gibt nur 25 Möglichkeiten, deshalb ist diese Verschlüsselung in Sekunden geknackt. Moderne Verfahren haben unvorstellbar viele." },
-
-    { area: "netzwerk", kind: "sort", title: "Du bist die Firewall", q: "Du schützt einen Webserver. Was darf durch?", labels: ["Durchlassen", "Blockieren"], items: [
-      ["Aus dem Internet an Port 443 (HTTPS)", 0, "Darüber werden Websites aufgerufen. Das muss offen sein."],
-      ["Aus dem Internet an Port 3306 (Datenbank)", 1, "Eine Datenbank gehört nie direkt ins Internet."],
-      ["Aus dem Internet an Port 22 (SSH, Fernwartung)", 1, "Hier probieren Bots rund um die Uhr Passwörter durch."],
-      ["Aus dem Netz der Admins an Port 22 (SSH)", 0, "Die Admins müssen den Server warten können."],
-      ["Aus dem Internet an Port 23 (Telnet)", 1, "Telnet überträgt alles unverschlüsselt und ist veraltet."]],
-      why: "Gute Regel: Alles ist verboten, was nicht ausdrücklich gebraucht wird." },
-    { area: "netzwerk", kind: "bits", title: "Bau eine IP-Zahl", q: "Jede Zahl einer IP-Adresse besteht aus 8 Bits. Schalte sie so, dass 168 herauskommt.", target: 168,
-      why: "128 + 32 + 8 = 168. Deshalb geht jede Zahl in einer IPv4-Adresse nur von 0 bis 255." },
-    { area: "netzwerk", kind: "match", title: "Wer macht was im Netz?", q: "Ordne jedem Baustein seine Aufgabe zu.", pairs: [["Router", "Verbindet verschiedene Netze"], ["Switch", "Verbindet Geräte in einem Netz"], ["DNS", "Übersetzt Namen in IP-Adressen"], ["DHCP", "Verteilt IP-Adressen"]],
-      why: "Die Box bei dir zu Hause übernimmt meist gleich mehrere dieser Aufgaben." },
-    { area: "netzwerk", kind: "pick", look: "log", title: "Angreifer im Protokoll", q: "Jemand hat Passwörter durchprobiert. In welcher Zeile kommt er rein?", items: [
-      ["02:13:58  198.51.100.4  lena   Anmeldung erfolgreich", 0], ["02:14:01  203.0.113.7   admin  Passwort falsch", 0], ["02:14:02  203.0.113.7   admin  Passwort falsch", 0], ["02:14:03  203.0.113.7   admin  Passwort falsch", 0], ["02:14:04  203.0.113.7   admin  Anmeldung erfolgreich", 1], ["02:15:20  198.51.100.9  tarik  Anmeldung erfolgreich", 0]],
-      why: "Viele Fehlversuche im Sekundentakt von derselben Adresse und dann ein Treffer: Das ist ein Brute-Force-Angriff. Eine Sperre nach wenigen Versuchen hätte ihn gestoppt." },
-    { area: "netzwerk", kind: "choice", title: "Zwei WLANs im Café", q: "Du siehst „Cafe-Gast“ und „Cafe-Gast-Free“. Welches nimmst du?", a: ["Das mit dem stärksten Signal", "Ich frage das Personal, welches echt ist", "Das ohne Passwort, das geht schneller"], right: 1,
-      why: "Jeder kann ein WLAN mit beliebigem Namen aufmachen und mitlesen. So eine Falle heißt „Evil Twin“, böser Zwilling." },
-
-    { area: "system", kind: "order", title: "Ransomware schlägt zu", q: "Auf einem Firmenrechner erscheint eine Lösegeldforderung. Was passiert der Reihe nach?", items: ["Rechner vom Netzwerk trennen", "IT informieren", "System neu aufsetzen", "Daten aus dem Backup zurückholen"],
-      why: "Trennen verhindert, dass sich die Schadsoftware ausbreitet. Das Backup kommt erst auf ein sauberes System." },
-    { area: "system", kind: "pick", look: "log", title: "Der falsche Prozess", q: "Ein Programm tarnt sich als Teil von Windows. Welches?", items: [
-      ["explorer.exe   C:\\Windows\\", 0], ["svchost.exe    C:\\Windows\\System32\\", 0], ["svch0st.exe    C:\\Users\\Max\\AppData\\Local\\Temp\\", 1], ["lsass.exe      C:\\Windows\\System32\\", 0], ["winlogon.exe   C:\\Windows\\System32\\", 0]],
-      why: "Der Name enthält eine Null statt o, und das Programm liegt im Ordner für temporäre Dateien statt bei Windows." },
-    { area: "system", kind: "match", title: "Welcher Schädling ist das?", q: "Ordne jeder Schadsoftware ihr Verhalten zu.", pairs: [["Virus", "Hängt sich an andere Dateien"], ["Wurm", "Verbreitet sich selbst übers Netz"], ["Trojaner", "Tarnt sich als nützliches Programm"], ["Ransomware", "Verschlüsselt Daten für Lösegeld"]],
-      why: "In echten Angriffen kommen oft mehrere zusammen, zum Beispiel ein Trojaner, der Ransomware nachlädt." },
-    { area: "system", kind: "pick", title: "Neugierige Taschenlampe", q: "Eine Taschenlampen-App will vier Berechtigungen. Welche drei lehnst du ab?", items: [["Kamera, um das Blitzlicht einzuschalten", 0], ["Kontakte lesen", 1], ["Standort abfragen", 1], ["Mikrofon benutzen", 1]],
-      why: "Gib einer App nur, was sie für ihre Aufgabe braucht. Das Prinzip heißt „minimale Rechte“." },
-    { area: "system", kind: "choice", title: "Die 3-2-1-Regel", q: "Was bedeutet die 3-2-1-Regel für Backups?", a: ["3 Kopien, 2 verschiedene Speicherarten, 1 davon außer Haus", "3 Passwörter, 2 Geräte, 1 Cloud", "Alle 3 Wochen 2 Backups auf 1 Festplatte"], right: 0,
-      why: "So überleben deine Daten auch einen Defekt, einen Brand oder Ransomware." },
-
-    { area: "hardware", kind: "match", title: "Teile und ihre Aufgaben", q: "Wer macht was im Computer?", pairs: [["CPU", "Führt Befehle aus"], ["RAM", "Merkt sich, was gerade läuft"], ["SSD", "Speichert dauerhaft"], ["Grafikkarte", "Berechnet das Bild"]],
-      why: "Wie in einer Küche: Die CPU kocht, der RAM ist die Arbeitsfläche, die SSD der Vorratsschrank." },
-    { area: "hardware", kind: "order", title: "Der Computer startet", q: "Du drückst den Einschaltknopf. Was passiert der Reihe nach?", items: ["Die Firmware (UEFI) prüft die Hardware", "Der Bootloader wird geladen", "Das Betriebssystem startet", "Der Anmeldebildschirm erscheint"],
-      why: "Secure Boot prüft dabei, ob der Bootloader unverändert ist. So kann sich Schadsoftware nicht vor das System schieben." },
-    { area: "hardware", kind: "bits", title: "Schalte die 75", q: "Computer kennen nur an und aus. Schalte die Bits so, dass 75 herauskommt.", target: 75,
-      why: "64 + 8 + 2 + 1 = 75. In der ASCII-Tabelle steht diese Zahl für den Buchstaben K." },
-    { area: "hardware", kind: "sort", title: "Strom weg, Daten weg?", q: "Der Strom fällt aus. Bleiben die Daten erhalten?", labels: ["Bleiben", "Sind weg"], items: [
-      ["Arbeitsspeicher (RAM)", 1, "RAM braucht ständig Strom. Deshalb: regelmäßig speichern."],
-      ["SSD", 0, "Flash-Speicher hält die Daten auch ohne Strom."],
-      ["Cache im Prozessor", 1, "Er ist extrem schnell, aber genauso flüchtig wie RAM."],
-      ["USB-Stick", 0, "Auch er nutzt Flash-Speicher."],
-      ["Festplatte (HDD)", 0, "Sie speichert magnetisch und braucht dafür keinen Dauerstrom."]],
-      why: "Flüchtiger Speicher ist schnell, dauerhafter Speicher merkt sich alles auch ohne Strom." },
-    { area: "hardware", kind: "choice", title: "Laptop verkaufen", q: "Du verkaufst deinen alten Laptop. Wie schützt du deine Daten?", a: ["Alle Dateien in den Papierkorb und leeren", "Alle Programme deinstallieren", "Laufwerk verschlüsseln und das Gerät sicher zurücksetzen"], right: 2,
-      why: "Gelöschte Dateien lassen sich oft wiederherstellen. Auf einem verschlüsselten Laufwerk ohne Schlüssel bleibt nur Datensalat." },
-  ];
-  const counter = {};
-  TASKS.forEach((t) => { counter[t.area] = (counter[t.area] || 0) + 1; t.id = `${t.area}-${counter[t.area]}`; });
-
-  // Alltagsvergleich zu jeder Aufgabe, aufklappbar unter „Einfach erklärt“
-  const SIMPLE = {
-    "mensch-1": "Eine echte Bank würde dich nie auf der Straße ansprechen und nach deiner PIN fragen. Online gilt dasselbe.",
-    "mensch-2": "Stell dir vor, der Hausmeister bittet dich, ihm deinen Wohnungsschlüssel zu schicken, und zwar bis 12 Uhr. Klingt komisch? Genau solche Stellen suchst du.",
-    "mensch-3": "Wie bei einem herrenlosen Koffer am Bahnhof: nicht anfassen, hinschauen, Bescheid sagen. Weggeräumt wird er erst, wenn die Fachleute fertig sind.",
-    "mensch-4": "Es ist immer derselbe Trickbetrüger, nur mal am Telefon, mal per Nachricht, mal mit einem Aufkleber. Die Anfangsbuchstaben verraten den Weg: SM wie SMS, V wie Voice (Stimme), Qu wie QR.",
-    "mensch-5": "Du kennst das vom Parkhaus: Jemand fährt ganz dicht hinter dir durch die offene Schranke.",
-    "web-1": "Bei „Café Paris, Berlin“ steht der wahre Ort am Ende. Bei Webadressen auch: Der Besitzer steht direkt vor dem ersten einzelnen Schrägstrich.",
-    "web-2": "„Bäckerei Müller“ und „Bäckerei bei Müller“ klingen fast gleich, gehören aber vielleicht ganz verschiedenen Leuten. Lies Buchstabe für Buchstabe.",
-    "web-3": "Denk an ein Restaurant: Essen kommt. Zutritt zur Küche verboten. Dieses Gericht haben wir nicht. Oder der Herd ist kaputt.",
-    "web-4": "Wie ein Anruf: Nummer nachschlagen, anrufen, Frage stellen, Antwort bekommen, verstehen.",
-    "web-5": "Auf einem Formular steht „Name“. Jemand schreibt hinein: „Müller, und gib mir alle Akten.“ Ein guter Sachbearbeiter liest das nur als seltsamen Namen, nie als Befehl.",
-    "konten-1": "Ein kurzes Passwort ist ein dünnes Fahrradschloss, ein langes eine dicke Kette. Länge hilft mehr als bunte Sonderzeichen.",
-    "konten-2": "Am Geldautomaten brauchst du zwei Dinge: die Karte und die PIN. Eins allein ist für einen Dieb wertlos.",
-    "konten-3": "Stell dir vor, ein Fremder ist in deiner Wohnung und hat deinen Schlüssel: Schloss tauschen, alle rausschicken, zweites Schloss einbauen, Nachbarn warnen.",
-    "konten-4": "Zwei Leute kochen dieselbe Suppe, aber jeder streut ein anderes Gewürz hinein. Am Geschmack erkennt niemand mehr, dass es dasselbe Rezept war.",
-    "konten-5": "Wie die Geheimschrift in der Schule: Aus A wird B, aus B wird C. Hier sind es nur ein paar Schritte mehr.",
-    "netzwerk-1": "Du bist Türsteher in einem Laden. Kunden dürfen in den Verkaufsraum, aber nicht ins Lager und nicht ins Büro. Das eigene Personal schon.",
-    "netzwerk-2": "Stell dir acht Gewichte vor, von 128 bis 1 Gramm. Leg die richtigen auf die Waage, bis das Ziel genau stimmt.",
-    "netzwerk-3": "Wie bei der Post: Einer verteilt innerhalb des Hauses, einer schickt in andere Städte, einer führt das Adressbuch und einer vergibt die Hausnummern.",
-    "netzwerk-4": "Jemand probiert an deiner Haustür einen Schlüssel nach dem anderen. Irgendwann macht es klick. Diesen Moment suchst du.",
-    "netzwerk-5": "Vor dem Bahnhof stehen zwei Taxis, eins davon sieht selbst gebastelt aus. Wen fragst du, bevor du einsteigst?",
-    "system-1": "Feuer in der Küche: Tür zu, Feuerwehr rufen, renovieren und erst dann neue Möbel hineinstellen.",
-    "system-2": "Jemand trägt eine Postuniform, aber auf dem Schild steht „P0st“ und er kommt aus deinem Keller. Achte auf den Namen und den Ort.",
-    "system-3": "Eine Erkältung braucht jemanden, der sie weiterträgt. Eine Ameise läuft von allein in die Nachbarwohnung. Und das Trojanische Pferd war angeblich ein Geschenk.",
-    "system-4": "Du leihst dem Nachbarn eine Leiter. Braucht er dafür auch dein Adressbuch und dein Tagebuch?",
-    "system-5": "Wichtige Fotos: auf dem Handy, auf einer Festplatte und bei Oma. Brennt es bei dir, hat Oma noch alles.",
-    "hardware-1": "In einer Küche gibt es jemanden, der kocht, eine Arbeitsfläche, einen Vorratsschrank und jemanden, der den Teller schön anrichtet.",
-    "hardware-2": "Wie dein Morgen: prüfen, ob du wach bist, aufstehen, anziehen, Tür aufmachen.",
-    "hardware-3": "Leg 75 Cent mit besonderen Münzen: 64, 32, 16, 8, 4, 2 und 1. Jede Münze gibt es nur einmal.",
-    "hardware-4": "Eine Tafel wird abends abgewischt, ein Buch behält seinen Text. Frag dich bei jedem Teil: Tafel oder Buch?",
-    "hardware-5": "Wer aus einem Buch nur das Inhaltsverzeichnis herausreißt, hat alle Seiten noch. Einfaches Löschen funktioniert genauso.",
-  };
+  const topicOf = (id) => TOPICS.find((t) => t.id === id);
+  TOPICS.forEach((topic) => {
+    topic.tasks = window.TASKS.filter((t) => t.area === topic.id);
+    topic.tasks.forEach((t, i) => { t.id = `${topic.id}-${i + 1}`; });
+  });
+  const TASKS = TOPICS.flatMap((t) => t.tasks); // Reihenfolge wie in der Übersicht
 
   /* ---------- Fortschritt ---------- */
 
@@ -158,48 +30,77 @@
   const stored = Kit.load(KEY, []);
   let solved = TASKS.map((t) => t.id).filter((id) => stored.includes(id));
   const save = () => Kit.save(KEY, solved);
-  const nextTask = (from) => { for (let k = 1; k <= TASKS.length; k++) { const t = TASKS[(from + k) % TASKS.length]; if (!solved.includes(t.id)) return t; } return null; };
+  const isSolved = (t) => solved.includes(t.id);
+  const doneIn = (topic) => topic.tasks.filter(isSolved).length;
+  // Nächste offene Aufgabe: erst im selben Thema, dann im nächsten Thema mit offenen Aufgaben.
+  function nextTask(t) {
+    const at = t ? TOPICS.indexOf(topicOf(t.area)) : 0;
+    if (t) { const list = TOPICS[at].tasks, i = list.indexOf(t); for (let k = 1; k <= list.length; k++) { const n = list[(i + k) % list.length]; if (!isSolved(n)) return n; } }
+    for (let k = t ? 1 : 0; k <= TOPICS.length; k++) { const n = TOPICS[(at + k) % TOPICS.length].tasks.find((x) => !isSolved(x)); if (n) return n; }
+    return null;
+  }
 
   const showProgress = () => Kit.progress(`${solved.length} von ${TASKS.length} gelöst`);
 
-  /* ---------- Übersicht ---------- */
+  /* ---------- Übersicht aller Themen ---------- */
 
-  let filter = "alle";
-  $("t-filter").innerHTML = [["alle", "Alle"], ...Object.entries(AREAS)].map(([id, name]) => `<button type="button" data-f="${id}">${name}</button>`).join("");
-  $("t-filter").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { filter = b.dataset.f; renderList(); } });
+  const svg = (paths) => `<svg viewBox="0 0 40 40" aria-hidden="true">${paths}</svg>`;
+  const pips = (topic) => `<i class="pips" aria-hidden="true">${topic.tasks.map((t) => `<i class="${isSolved(t) ? "on" : ""}"></i>`).join("")}</i>`;
+  const GROUPS = [["alltag", "Für jeden Tag"], ["technik", "Technik verstehen"]];
 
-  const icon = (kind) => `<svg viewBox="0 0 40 40" aria-hidden="true">${KINDS[kind][1]}</svg>`;
   function renderList() {
     const n = solved.length, all = TASKS.length;
-    $("t-lead").textContent = n === all ? "Stark, du hast alle gelöst. Du kannst jede Aufgabe noch einmal machen." : "Such dir aus, was dich interessiert. Gelöste Aufgaben werden blau.";
+    $("t-title").textContent = `${TOPICS.length} Themen, ${all} Aufgaben`;
+    $("t-lead").textContent = n === all ? "Stark, du hast alles gelöst. Du kannst jede Aufgabe noch einmal machen." : "Such dir ein Thema aus. Jedes wird einfach erklärt, mit einem echten Fall und fünf Aufgaben.";
     $("t-go").textContent = n === all ? "Noch mal von vorn üben" : n ? "Nächste offene Aufgabe" : "Mit der ersten anfangen";
-    $("t-go").href = `#aufgabe-${(nextTask(-1) || TASKS[0]).id}`;
-    $("t-filter").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.f === filter));
-    $("t-groups").innerHTML = Object.entries(AREAS).filter(([id]) => filter === "alle" || filter === id).map(([id, name]) => {
-      const list = TASKS.filter((t) => t.area === id), done = list.filter((t) => solved.includes(t.id)).length;
-      return `<section class="t-group"><h2>${name}</h2><p>${done} von ${list.length} gelöst</p><ul>${list.map((t) => {
-        const ok = solved.includes(t.id);
-        return `<li><a class="tile${ok ? " done" : ""}" href="#aufgabe-${t.id}"><span>${icon(t.kind)}<b>${t.title}</b><small>${KINDS[t.kind][0]}${ok ? ", gelöst" : ""}</small></span></a></li>`;
-      }).join("")}</ul></section>`;
+    $("t-go").href = `#aufgabe-${(nextTask() || TASKS[0]).id}`;
+    $("t-groups").innerHTML = GROUPS.map(([id, name]) => `<section class="t-group"><h2>${name}</h2><ul class="topics">${TOPICS.filter((t) => t.group === id).map((t, i) => {
+      const done = doneIn(t);
+      return `<li${i ? "" : ' class="wide"'}><a class="tile topic${done === t.tasks.length ? " done" : ""}" href="#thema-${t.id}"><span>${svg(t.icon)}<b>${t.name}</b>${i ? "" : `<em>${t.intro}</em>`}<small>${done} von ${t.tasks.length} gelöst</small>${pips(t)}</span></a></li>`;
+    }).join("")}</ul></section>`).join("");
+  }
+
+  /* ---------- Ein Thema ---------- */
+
+  function openTopic(topic) {
+    const i = TOPICS.indexOf(topic), next = TOPICS[(i + 1) % TOPICS.length];
+    $("s-icon").innerHTML = svg(topic.icon);
+    $("s-name").textContent = topic.name;
+    $("s-intro").textContent = topic.intro;
+    $("s-count").textContent = `${doneIn(topic)} von ${topic.tasks.length} gelöst`;
+    $("s-tasks").innerHTML = topic.tasks.map((t) => {
+      const ok = isSolved(t);
+      return `<li><a class="tile${ok ? " done" : ""}" href="#aufgabe-${t.id}"><span>${svg(KINDS[t.kind][1])}<b>${t.title}</b><small>${KINDS[t.kind][0]}${ok ? ", gelöst" : ""}</small></span></a></li>`;
     }).join("");
+    $("s-real").textContent = topic.real.text;
+    $("s-links").replaceChildren(...(topic.real.fall ? [["Den ganzen Fall miterleben", `#fall-${topic.real.fall}`]] : topic.real.src).map(([name, url]) => {
+      const li = el("li"), a = el("a", "", name);
+      a.href = url;
+      if (url[0] !== "#") { a.target = "_blank"; a.rel = "noopener noreferrer"; }
+      li.append(a);
+      return li;
+    }));
+    $("s-src").hidden = !!topic.real.fall;
+    $("s-next").textContent = `Nächstes Thema: ${next.name}`;
+    $("s-next").href = `#thema-${next.id}`;
   }
 
   /* ---------- Aufgabe spielen ---------- */
 
   const area = $("t-area"), note = $("t-note"), next = $("t-next");
   const say = (text, cls = "") => { note.textContent = text; note.className = `t-note ${cls}`; };
-  let current = null;
+  let current = null, runs = 0; // runs beendet laufende Roboter beim Verlassen
 
   function win() {
     const t = current;
     if (!solved.includes(t.id)) { solved.push(t.id); save(); }
     showProgress();
     say(`Richtig. ${t.why}`, "good");
-    const n = nextTask(TASKS.indexOf(t));
-    next.textContent = n ? `Weiter: ${n.title}` : "Alle Aufgaben ansehen";
-    next.href = n ? `#aufgabe-${n.id}` : "#aufgaben";
+    const n = nextTask(t), topic = topicOf(t.area), topicDone = doneIn(topic) === topic.tasks.length;
+    next.textContent = !n ? "Alle Themen ansehen" : n.area === t.area ? `Weiter: ${n.title}` : `Nächstes Thema: ${topicOf(n.area).name}`;
+    next.href = !n ? "#aufgaben" : n.area === t.area ? `#aufgabe-${n.id}` : `#thema-${n.area}`;
     next.hidden = false;
-    confetti();
+    confetti(topicDone ? 110 : 46);
   }
 
   const PLAY = {
@@ -386,27 +287,142 @@
       area.append(el("p", "t-help", "Nimm keins, das du wirklich benutzt. Es wird nicht gespeichert."), input, rules, check);
       draw();
     },
+
+    /* Roboter: Befehle sammeln, dann Schritt für Schritt ausführen. */
+    robot(t) {
+      const CMD = { v: "Vor", l: "Links drehen", r: "Rechts drehen" }, DIR = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+      const W = t.map[0].length, H = t.map.length, find = (c) => { const y = t.map.findIndex((r) => r.includes(c)); return [t.map[y].indexOf(c), y]; };
+      const [sx, sy] = find("S"), [gx, gy] = find("G"), free = (x, y) => x >= 0 && y >= 0 && x < W && y < H && t.map[y][x] !== "#";
+      const grid = el("div", "r-grid"), bot = el("div", "r-bot"), prog = el("ol", "r-prog"), keys = el("div", "r-keys"), row = el("div", "r-run");
+      const go = el("button", "btn", "Start"), clear = el("button", "r-clear", "Leeren"), run = ++runs;
+      grid.style.setProperty("--w", W); grid.style.setProperty("--ratio", `${W} / ${H}`);
+      grid.setAttribute("role", "img");
+      grid.setAttribute("aria-label", `Spielfeld, ${W} Felder breit und ${H} hoch. ${t.map.map((r, y) => `Zeile ${y + 1}: ${[...r].map((c) => ({ S: "Roboter", G: "Ziel", "#": "Wand", ".": "frei" })[c]).join(", ")}`).join(". ")}. Der Roboter schaut nach rechts.`);
+      t.map.forEach((r) => [...r].forEach((c) => { const cell = el("i", c === "#" ? "wall" : c === "G" ? "goal" : ""); if (c === "G") cell.innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 35V6l19 8-19 8" fill="#d00d29" stroke="#17140c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>'; grid.append(cell); }));
+      bot.innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="7" width="26" height="26" rx="8" fill="#1238ff"/><path d="M31 14l7 6-7 6z" fill="#17140c"/><circle cx="22" cy="14" r="3.5" fill="#fff"/><circle cx="22" cy="26" r="3.5" fill="#fff"/></svg>';
+      grid.append(bot);
+      const place = (x, y, d) => { bot.style.transform = `translate(${x * 100}%, ${y * 100}%) rotate(${d * 90}deg)`; };
+      let list = [], busy = false;
+      const draw = (active = -1) => {
+        prog.replaceChildren(...list.map((c, i) => {
+          const li = el("li"), b = el("button", i === active ? "on" : "", CMD[c]);
+          b.setAttribute("aria-label", `Befehl ${i + 1}, ${CMD[c]}, entfernen`);
+          b.disabled = busy;
+          b.addEventListener("click", () => { list.splice(i, 1); say(""); draw(); });
+          li.append(b);
+          return li;
+        }), ...Array.from({ length: t.max - list.length }, () => el("li", "free")));
+        addKeys.forEach((b) => { b.disabled = busy || list.length >= t.max; });
+        go.disabled = clear.disabled = busy || !list.length;
+      };
+      const addKeys = Object.entries(CMD).map(([c, name]) => { const b = el("button", "answer", name); b.addEventListener("click", () => { list.push(c); say(""); place(sx, sy, 0); draw(); }); return b; });
+      const wait = (ms) => new Promise((r) => setTimeout(r, Kit.calm() ? 60 : ms));
+      go.addEventListener("click", async () => {
+        let [x, y, d] = [sx, sy, 0];
+        busy = true;
+        say("");
+        place(x, y, d);
+        const steps = t.loop ? 60 : list.length;
+        let crash = 0;
+        for (let i = 0; i < steps && !crash; i++) {
+          draw(i % list.length);
+          await wait(340);
+          if (run !== runs) return; // Aufgabe wurde verlassen
+          const c = list[i % list.length];
+          if (c !== "v") d += c === "r" ? 1 : -1;
+          else {
+            const [dx, dy] = DIR[((d % 4) + 4) % 4];
+            if (free(x + dx, y + dy)) { x += dx; y += dy; } else { crash = (i % list.length) + 1; shake(grid); break; }
+          }
+          place(x, y, d);
+          if (x === gx && y === gy) { await wait(380); if (run !== runs) return; draw(); keys.hidden = row.hidden = true; return win(); }
+        }
+        busy = false;
+        draw(crash - 1);
+        say(crash ? `Rumms! Bei Befehl ${crash} läuft er gegen die Wand. Ändere dein Programm und starte neu.` : "Das Programm ist zu Ende, aber der Roboter steht noch nicht am Ziel.", "bad");
+      });
+      clear.addEventListener("click", () => { list = []; say(""); place(sx, sy, 0); draw(); });
+      keys.append(...addKeys);
+      row.append(go, clear);
+      area.append(grid, el("p", "t-help", t.loop ? `Dein Programm, höchstens ${t.max} Befehle. Es wiederholt sich von allein.` : `Dein Programm, höchstens ${t.max} Befehle. Antippen entfernt einen Befehl.`), prog, keys, row);
+      place(sx, sy, 0);
+      draw();
+    },
+
+    /* Fingerabdruck: echtes SHA-256, als Farbmuster gezeigt. */
+    hash(t) {
+      const input = el("input", "t-input"), check = el("button", "btn", "Verstanden"), box = el("div", "h-two");
+      Object.assign(input, { type: "text", value: t.text, id: "t-hash", autocomplete: "off", spellcheck: false, maxLength: 80 });
+      input.setAttribute("aria-label", "Nachricht zum Verfälschen");
+      const original = sha256(t.text);
+      const print = (hex) => { const p = el("div", "h-print"); p.setAttribute("aria-hidden", "true"); p.append(...[...hex].map((c) => { const i = el("i"), v = parseInt(c, 16); i.style.background = `hsl(224 85% ${95 - v * 5}%)`; return i; })); return p; };
+      const side = (name, hex) => { const f = el("figure"); f.append(print(hex), el("figcaption", "", name), el("code", "", `${hex.slice(0, 12)}…`)); return f; };
+      const draw = () => {
+        const now = sha256(input.value), diff = [...now].filter((c, i) => c !== original[i]).length;
+        box.replaceChildren(side("Echte Nachricht", original), side(diff ? "Deine Fälschung" : "Noch unverändert", now));
+        check.disabled = !diff;
+        say(diff ? `${diff} von 64 Feldern sind jetzt anders. Mach es rückgängig, und das Muster passt wieder genau.` : "Ändere zum Beispiel 100 in 900.");
+      };
+      input.addEventListener("input", draw);
+      check.addEventListener("click", () => { input.disabled = true; check.hidden = true; win(); });
+      area.append(input, box, check);
+      draw();
+    },
   };
 
+  // SHA-256 nach FIPS 180-4, damit es auch ohne Internet und beim Öffnen als Datei läuft.
+  function sha256(text) {
+    const primes = [];
+    for (let n = 2; primes.length < 64; n++) if (primes.every((p) => n % p)) primes.push(n);
+    const frac = (x) => ((x - Math.floor(x)) * 2 ** 32) >>> 0;
+    const K = primes.map((p) => frac(Math.cbrt(p))), H = primes.slice(0, 8).map((p) => frac(Math.sqrt(p)));
+    const bytes = [...new TextEncoder().encode(text)], bits = bytes.length * 8;
+    bytes.push(128);
+    while (bytes.length % 64 !== 56) bytes.push(0);
+    for (let i = 7; i >= 0; i--) bytes.push(Math.floor(bits / 2 ** (8 * i)) & 255);
+    const rot = (x, n) => (x >>> n) | (x << (32 - n));
+    for (let o = 0; o < bytes.length; o += 64) {
+      const w = Array.from({ length: 16 }, (_, i) => (bytes[o + i * 4] << 24) | (bytes[o + i * 4 + 1] << 16) | (bytes[o + i * 4 + 2] << 8) | bytes[o + i * 4 + 3]);
+      for (let i = 16; i < 64; i++) {
+        const a = w[i - 15], b = w[i - 2];
+        w[i] = (w[i - 16] + (rot(a, 7) ^ rot(a, 18) ^ (a >>> 3)) + w[i - 7] + (rot(b, 17) ^ rot(b, 19) ^ (b >>> 10))) | 0;
+      }
+      let [a, b, c, d, e, f, g, h] = H;
+      for (let i = 0; i < 64; i++) {
+        const t1 = (h + (rot(e, 6) ^ rot(e, 11) ^ rot(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+        const t2 = ((rot(a, 2) ^ rot(a, 13) ^ rot(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+        [h, g, f, e, d, c, b, a] = [g, f, e, (d + t1) | 0, c, b, a, (t1 + t2) | 0];
+      }
+      [a, b, c, d, e, f, g, h].forEach((v, i) => { H[i] = (H[i] + v) | 0; });
+    }
+    return H.map((v) => (v >>> 0).toString(16).padStart(8, "0")).join("");
+  }
+
   function start(t) {
+    runs++;
     current = t;
     area.replaceChildren();
     area.className = `kind-${t.kind}`;
     next.hidden = true;
     say("");
-    const list = TASKS.filter((x) => x.area === t.area);
-    $("t-where").textContent = `${AREAS[t.area]}, Aufgabe ${list.indexOf(t) + 1} von ${list.length}`;
+    const topic = topicOf(t.area), list = topic.tasks;
+    $("t-where").textContent = `${topic.name}, Aufgabe ${list.indexOf(t) + 1} von ${list.length}`;
     $("t-name").textContent = t.title;
     $("t-q").textContent = t.q;
+    $("t-back").textContent = `Zum Thema ${topic.name}`;
+    $("t-back").href = `#thema-${topic.id}`;
     $("t-tip").open = false;
-    $("t-tip-text").textContent = SIMPLE[t.id];
+    $("t-tip-text").textContent = t.tip;
     PLAY[t.kind](t);
   }
 
   /* ---------- Anmelden beim Seitenwechsel ---------- */
 
-  Kit.addView({ name: "aufgaben", nav: "aufgaben", root: $("tasks"), title: "t-title", match: (h) => (h === "aufgaben" ? h : null), show() { current = null; showProgress(); renderList(); } });
-  Kit.addView({ name: "aufgabe", nav: "aufgaben", parent: "aufgaben", root: $("task"), title: "t-name", match: (h) => TASKS.find((t) => `aufgabe-${t.id}` === h) || null, show(t) { showProgress(); start(t); } });
-  addEventListener("bollwerk:reset", () => { solved = []; save(); renderList(); if (current) start(current); });
+  let shown = null;
+  const leave = () => { current = null; runs++; };
+  Kit.addView({ name: "aufgaben", nav: "aufgaben", root: $("tasks"), title: "t-title", match: (h) => (h === "aufgaben" ? h : null), show() { leave(); showProgress(); renderList(); } });
+  Kit.addView({ name: "thema", nav: "aufgaben", parent: "aufgaben", root: $("topic"), title: "s-name", match: (h) => TOPICS.find((t) => `thema-${t.id}` === h) || null, show(t) { leave(); shown = t; showProgress(); openTopic(t); } });
+  Kit.addView({ name: "aufgabe", nav: "aufgaben", parent: "thema", root: $("task"), title: "t-name", match: (h) => TASKS.find((t) => `aufgabe-${t.id}` === h) || null, show(t) { showProgress(); start(t); } });
+  addEventListener("bollwerk:reset", () => { solved = []; save(); renderList(); if (shown) openTopic(shown); if (current) start(current); if (!$("tasks").hidden || !$("topic").hidden || !$("task").hidden) showProgress(); });
   renderList();
 })();
