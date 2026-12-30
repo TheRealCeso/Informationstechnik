@@ -1,7 +1,7 @@
 /* Aufgabenseite: 30 Aufgaben in acht Spielarten. Neue Aufgaben einfach in TASKS ergänzen. */
 (() => {
   "use strict";
-  const $ = (id) => document.getElementById(id);
+  const { $, el, shuffle, shake, confetti } = Kit;
 
   const AREAS = { mensch: "Mensch", web: "Web und Apps", konten: "Konten und Passwörter", netzwerk: "Netzwerk", system: "Betriebssystem", hardware: "Hardware" };
   const KINDS = {
@@ -118,13 +118,49 @@
   const counter = {};
   TASKS.forEach((t) => { counter[t.area] = (counter[t.area] || 0) + 1; t.id = `${t.area}-${counter[t.area]}`; });
 
+  // Alltagsvergleich zu jeder Aufgabe, aufklappbar unter „Einfach erklärt“
+  const SIMPLE = {
+    "mensch-1": "Eine echte Bank würde dich nie auf der Straße ansprechen und nach deiner PIN fragen. Online gilt dasselbe.",
+    "mensch-2": "Stell dir vor, der Hausmeister bittet dich, ihm deinen Wohnungsschlüssel zu schicken, und zwar bis 12 Uhr. Klingt komisch? Genau solche Stellen suchst du.",
+    "mensch-3": "Wie bei einem herrenlosen Koffer am Bahnhof: nicht anfassen, hinschauen, Bescheid sagen. Weggeräumt wird er erst, wenn die Fachleute fertig sind.",
+    "mensch-4": "Es ist immer derselbe Trickbetrüger, nur mal am Telefon, mal per Nachricht, mal mit einem Aufkleber. Die Anfangsbuchstaben verraten den Weg: SM wie SMS, V wie Voice (Stimme), Qu wie QR.",
+    "mensch-5": "Du kennst das vom Parkhaus: Jemand fährt ganz dicht hinter dir durch die offene Schranke.",
+    "web-1": "Bei „Café Paris, Berlin“ steht der wahre Ort am Ende. Bei Webadressen auch: Der Besitzer steht direkt vor dem ersten einzelnen Schrägstrich.",
+    "web-2": "„Bäckerei Müller“ und „Bäckerei bei Müller“ klingen fast gleich, gehören aber vielleicht ganz verschiedenen Leuten. Lies Buchstabe für Buchstabe.",
+    "web-3": "Denk an ein Restaurant: Essen kommt. Zutritt zur Küche verboten. Dieses Gericht haben wir nicht. Oder der Herd ist kaputt.",
+    "web-4": "Wie ein Anruf: Nummer nachschlagen, anrufen, Frage stellen, Antwort bekommen, verstehen.",
+    "web-5": "Auf einem Formular steht „Name“. Jemand schreibt hinein: „Müller, und gib mir alle Akten.“ Ein guter Sachbearbeiter liest das nur als seltsamen Namen, nie als Befehl.",
+    "konten-1": "Ein kurzes Passwort ist ein dünnes Fahrradschloss, ein langes eine dicke Kette. Länge hilft mehr als bunte Sonderzeichen.",
+    "konten-2": "Am Geldautomaten brauchst du zwei Dinge: die Karte und die PIN. Eins allein ist für einen Dieb wertlos.",
+    "konten-3": "Stell dir vor, ein Fremder ist in deiner Wohnung und hat deinen Schlüssel: Schloss tauschen, alle rausschicken, zweites Schloss einbauen, Nachbarn warnen.",
+    "konten-4": "Zwei Leute kochen dieselbe Suppe, aber jeder streut ein anderes Gewürz hinein. Am Geschmack erkennt niemand mehr, dass es dasselbe Rezept war.",
+    "konten-5": "Wie die Geheimschrift in der Schule: Aus A wird B, aus B wird C. Hier sind es nur ein paar Schritte mehr.",
+    "netzwerk-1": "Du bist Türsteher in einem Laden. Kunden dürfen in den Verkaufsraum, aber nicht ins Lager und nicht ins Büro. Das eigene Personal schon.",
+    "netzwerk-2": "Stell dir acht Gewichte vor, von 128 bis 1 Gramm. Leg die richtigen auf die Waage, bis das Ziel genau stimmt.",
+    "netzwerk-3": "Wie bei der Post: Einer verteilt innerhalb des Hauses, einer schickt in andere Städte, einer führt das Adressbuch und einer vergibt die Hausnummern.",
+    "netzwerk-4": "Jemand probiert an deiner Haustür einen Schlüssel nach dem anderen. Irgendwann macht es klick. Diesen Moment suchst du.",
+    "netzwerk-5": "Vor dem Bahnhof stehen zwei Taxis, eins davon sieht selbst gebastelt aus. Wen fragst du, bevor du einsteigst?",
+    "system-1": "Feuer in der Küche: Tür zu, Feuerwehr rufen, renovieren und erst dann neue Möbel hineinstellen.",
+    "system-2": "Jemand trägt eine Postuniform, aber auf dem Schild steht „P0st“ und er kommt aus deinem Keller. Achte auf den Namen und den Ort.",
+    "system-3": "Eine Erkältung braucht jemanden, der sie weiterträgt. Eine Ameise läuft von allein in die Nachbarwohnung. Und das Trojanische Pferd war angeblich ein Geschenk.",
+    "system-4": "Du leihst dem Nachbarn eine Leiter. Braucht er dafür auch dein Adressbuch und dein Tagebuch?",
+    "system-5": "Wichtige Fotos: auf dem Handy, auf einer Festplatte und bei Oma. Brennt es bei dir, hat Oma noch alles.",
+    "hardware-1": "In einer Küche gibt es jemanden, der kocht, eine Arbeitsfläche, einen Vorratsschrank und jemanden, der den Teller schön anrichtet.",
+    "hardware-2": "Wie dein Morgen: prüfen, ob du wach bist, aufstehen, anziehen, Tür aufmachen.",
+    "hardware-3": "Leg 75 Cent mit besonderen Münzen: 64, 32, 16, 8, 4, 2 und 1. Jede Münze gibt es nur einmal.",
+    "hardware-4": "Eine Tafel wird abends abgewischt, ein Buch behält seinen Text. Frag dich bei jedem Teil: Tafel oder Buch?",
+    "hardware-5": "Wer aus einem Buch nur das Inhaltsverzeichnis herausreißt, hat alle Seiten noch. Einfaches Löschen funktioniert genauso.",
+  };
+
   /* ---------- Fortschritt ---------- */
 
   const KEY = "bollwerk-aufgaben-v1";
-  let solved = [];
-  try { const s = JSON.parse(localStorage.getItem(KEY)) || []; solved = TASKS.map((t) => t.id).filter((id) => s.includes(id)); } catch { /* ohne Fortschritt starten */ }
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(solved)); } catch { /* läuft auch ohne Speicher */ } };
+  const stored = Kit.load(KEY, []);
+  let solved = TASKS.map((t) => t.id).filter((id) => stored.includes(id));
+  const save = () => Kit.save(KEY, solved);
   const nextTask = (from) => { for (let k = 1; k <= TASKS.length; k++) { const t = TASKS[(from + k) % TASKS.length]; if (!solved.includes(t.id)) return t; } return null; };
+
+  const showProgress = () => Kit.progress(`${solved.length} von ${TASKS.length} gelöst`);
 
   /* ---------- Übersicht ---------- */
 
@@ -135,7 +171,6 @@
   const icon = (kind) => `<svg viewBox="0 0 40 40" aria-hidden="true">${KINDS[kind][1]}</svg>`;
   function renderList() {
     const n = solved.length, all = TASKS.length;
-    $("t-progress").textContent = `${n} von ${all} gelöst`;
     $("t-lead").textContent = n === all ? "Stark, du hast alle gelöst. Du kannst jede Aufgabe noch einmal machen." : "Such dir aus, was dich interessiert. Gelöste Aufgaben werden blau.";
     $("t-go").textContent = n === all ? "Noch mal von vorn üben" : n ? "Nächste offene Aufgabe" : "Mit der ersten anfangen";
     $("t-go").href = `#aufgabe-${(nextTask(-1) || TASKS[0]).id}`;
@@ -152,29 +187,13 @@
   /* ---------- Aufgabe spielen ---------- */
 
   const area = $("t-area"), note = $("t-note"), next = $("t-next");
-  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; if (tag === "button") e.type = "button"; return e; };
-  const shuffle = (a) => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
   const say = (text, cls = "") => { note.textContent = text; note.className = `t-note ${cls}`; };
-  const shake = (e) => { e.classList.remove("shake"); void e.offsetWidth; e.classList.add("shake"); };
   let current = null;
-
-  function confetti() {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const box = el("div", "confetti");
-    document.body.append(box);
-    for (let i = 0; i < 46; i++) {
-      const c = el("i"), a = Math.random() * Math.PI * 2, d = 120 + Math.random() * 380, s = 8 + Math.random() * 16;
-      c.style.cssText = `width:${s}px;height:${s}px;background:${["#1238ff", "#ffffff", "#17140c", "#d00d29"][i % 4]}`;
-      box.append(c);
-      c.animate([{ transform: "translate(0,0) rotate(0)" }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d - 160}px) rotate(${a * 200}deg)`, offset: 0.45 }, { transform: `translate(${Math.cos(a) * d * 1.2}px,${innerHeight * 0.8}px) rotate(${a * 400}deg)` }], { duration: 1300 + Math.random() * 700, easing: "cubic-bezier(.15,.7,.5,1)", fill: "forwards" });
-    }
-    setTimeout(() => box.remove(), 2100);
-  }
 
   function win() {
     const t = current;
     if (!solved.includes(t.id)) { solved.push(t.id); save(); }
-    $("t-progress").textContent = `${solved.length} von ${TASKS.length} gelöst`;
+    showProgress();
     say(`Richtig. ${t.why}`, "good");
     const n = nextTask(TASKS.indexOf(t));
     next.textContent = n ? `Weiter: ${n.title}` : "Alle Aufgaben ansehen";
@@ -379,40 +398,15 @@
     $("t-where").textContent = `${AREAS[t.area]}, Aufgabe ${list.indexOf(t) + 1} von ${list.length}`;
     $("t-name").textContent = t.title;
     $("t-q").textContent = t.q;
+    $("t-tip").open = false;
+    $("t-tip-text").textContent = SIMPLE[t.id];
     PLAY[t.kind](t);
   }
 
-  /* ---------- Wechsel zwischen Startseite, Übersicht und Aufgabe ---------- */
+  /* ---------- Anmelden beim Seitenwechsel ---------- */
 
-  let view = "home", listScroll = 0;
-  function route() {
-    const hash = location.hash.slice(1), t = TASKS.find((x) => `aufgabe-${x.id}` === hash);
-    const to = t ? "task" : hash === "aufgaben" ? "list" : "home", from = view;
-    if (from === "list" && to !== "list") listScroll = lastY;
-    view = to;
-    document.body.classList.toggle("in-tasks", to !== "home");
-    $("home").hidden = to !== "home";
-    $("tasks").hidden = to !== "list";
-    $("task").hidden = to !== "task";
-    if (to === "home") {
-      current = null;
-      if (from !== "home") { const s = $(hash || "start"); if (s) s.scrollIntoView({ behavior: "instant" }); }
-      return;
-    }
-    if (to === "list") {
-      renderList();
-      scrollTo({ top: from === "task" ? listScroll : 0, behavior: "instant" });
-      $("t-title").focus({ preventScroll: true });
-    } else {
-      start(t);
-      scrollTo({ top: 0, behavior: "instant" });
-      $("t-name").focus({ preventScroll: true });
-    }
-  }
-  let lastY = 0;
-  addEventListener("scroll", () => { if (view === "list" && !$("tasks").hidden && location.hash === "#aufgaben") lastY = scrollY; }, { passive: true });
-  addEventListener("hashchange", route);
+  Kit.addView({ name: "aufgaben", nav: "aufgaben", root: $("tasks"), title: "t-title", match: (h) => (h === "aufgaben" ? h : null), show() { current = null; showProgress(); renderList(); } });
+  Kit.addView({ name: "aufgabe", nav: "aufgaben", parent: "aufgaben", root: $("task"), title: "t-name", match: (h) => TASKS.find((t) => `aufgabe-${t.id}` === h) || null, show(t) { showProgress(); start(t); } });
   addEventListener("bollwerk:reset", () => { solved = []; save(); renderList(); if (current) start(current); });
   renderList();
-  route();
 })();

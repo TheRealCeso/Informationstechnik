@@ -253,7 +253,7 @@ window.createTower = function createTower(options) {
   // Startpunkt knapp innerhalb des sichtbaren Bildes
   const edge = (side) => Math.max(2.6, ((side < 0 ? view.cx : 1 - view.cx) * W * view.units) / H - 0.5);
   function launch(i) {
-    const side = Math.random() < 0.5 ? -1 : 1, a = attacks[i];
+    const side = (selected >= 0 && wide()) || Math.random() < 0.5 ? 1 : -1, a = attacks[i];
     attack = { i, u: 0, side, name: a[Math.floor(Math.random() * a.length)], from: new T.Vector3(side * Math.min(rnd(6, 7.5), edge(side)), rnd(1, 3), rnd(1, 3)) };
     last = i;
     tag.textContent = attack.name;

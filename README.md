@@ -1,14 +1,24 @@
 # Bollwerk
 
-Lern-App für IT und Cyber Security. Startseite ist ein 3D-Turm aus sechs Ebenen, der angegriffen wird: Jede richtig beantwortete Frage gibt einer Ebene einen Schild. Dazu kommen 30 Aufgaben in acht Spielarten (`#aufgaben`).
+Lern-App für IT und Cyber Security, vom Laien bis zum Boss.
 
 **Starten:** `index.html` im Browser öffnen. Keine Installation, kein Build.
 
-- `index.html`: Aufbau der Seite
-- `style.css`: Gestaltung
-- `app.js`: Startseite mit Inhalten (`LAYERS`), Fragen, Fortschritt
-- `tasks.js`: Aufgabenseite, neue Aufgaben kommen in `TASKS`
+## Was drin ist
+
+- **Turm** (Startseite): sechs IT-Ebenen in 3D, die von Viren angegriffen werden. Jede richtige Antwort gibt einer Ebene einen Schild.
+- **Vom Laien zum Boss** (`#weg`): zwölf echte Cyber-Fälle in vier Stufen, jeder mit Alltagsvergleich, Tipps und Quellen. Am Ende wartet der Endgegner.
+- **Aufgaben** (`#aufgaben`): 30 Aufgaben in acht Spielarten, jede mit „Einfach erklärt“.
+
+## Dateien
+
+- `index.html`, `style.css`: Aufbau und Gestaltung
+- `kit.js`: gemeinsame Helfer und Seitenwechsel
+- `app.js`: Startseite mit Inhalten der Ebenen (`LAYERS`)
 - `tower.js`: 3D-Turm, Viren, Schilde
+- `cases.js`: Texte der Fälle (`CASES`) und des Endgegners (`BOSS_ROUNDS`)
+- `path.js`: Treppe, Fälle, Endgegner, Bilder der Fälle (`ART`)
+- `tasks.js`: Aufgaben (`TASKS`) und ihre Alltagsvergleiche (`SIMPLE`)
 - `vendor/three.min.js`: Auszug aus three.js 0.170.0 (MIT)
 
 Der Fortschritt liegt nur im `localStorage` des Browsers. Ohne WebGL erscheinen die Ebenen als Liste. Schrift: Mona Sans (SIL Open Font License, siehe `assets/fonts/LICENSE.txt`).

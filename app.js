@@ -5,27 +5,27 @@
   /* ---------- Inhalte ---------- */
 
   const LAYERS = [
-    { id: "mensch", name: "Mensch", how: "Vertrauen, Gewohnheit, Aufmerksamkeit", attacks: ["Phishing", "Fake-Anrufe", "Deepfakes"],
+    { id: "mensch", name: "Mensch", like: "Das beste Schloss hilft nicht, wenn du dem Einbrecher selbst die Tür aufmachst.", fall: "twitter", how: "Vertrauen, Gewohnheit, Aufmerksamkeit", attacks: ["Phishing", "Fake-Anrufe", "Deepfakes"],
       q: "Deine Chefin ruft an und braucht sofort Gutscheinkarten für 500 €. Die Stimme passt. Was tust du?",
       a: ["Kaufen, ich erkenne ja ihre Stimme", "Auflegen und unter der bekannten Nummer zurückrufen", "Die Codes schicken, aber um eine Quittung bitten"], right: 1,
       why: "Stimmen lassen sich mit KI nachmachen, angezeigte Nummern auch. Ein Rückruf über eine Nummer, die du schon kennst, deckt den Betrug auf." },
-    { id: "web", name: "Web und Apps", how: "Browser, Server, HTTPS, Schnittstellen", attacks: ["Fake-Seiten", "SQL-Injection", "XSS"],
+    { id: "web", name: "Web und Apps", like: "Eine Website ist wie ein Laden: Das Schaufenster siehst du, das Lager dahinter nicht.", fall: "rockyou", how: "Browser, Server, HTTPS, Schnittstellen", attacks: ["Fake-Seiten", "SQL-Injection", "XSS"],
       q: "Eine Website wird über HTTPS geladen. Was weißt du damit sicher?",
       a: ["Die Verbindung zur Seite ist verschlüsselt", "Der Anbieter ist seriös", "Die Seite enthält keine Schadsoftware"], right: 0,
       why: "HTTPS schützt den Weg zwischen dir und dem Server. Wer den Server betreibt, sagt es nicht. Auch Betrugsseiten nutzen HTTPS." },
-    { id: "konten", name: "Konten und Passwörter", how: "Hashes, Passkeys, zweiter Faktor", attacks: ["Datenlecks", "SIM-Swapping", "Passwort-Raten"],
+    { id: "konten", name: "Konten und Passwörter", like: "Dein Passwort ist der Schlüssel. Der zweite Faktor ist der Türcode dazu.", fall: "colonial", how: "Hashes, Passkeys, zweiter Faktor", attacks: ["Datenlecks", "SIM-Swapping", "Passwort-Raten"],
       q: "Welches Passwort ist am schwersten zu knacken?",
       a: ["P@ssw0rt!", "Sommer2026!", "kran-lupe-ofen-wolke-tiger"], right: 2,
       why: "Länge schlägt Sonderzeichen. Fünf zufällig gewählte Wörter sind schwer zu erraten und leicht zu merken. Bekannte Muster wie @ statt a testen Angreifer zuerst." },
-    { id: "netzwerk", name: "Netzwerk", how: "IP-Adressen, DNS, Router, WLAN", attacks: ["Mitlesen", "DNS-Spoofing", "DDoS"],
+    { id: "netzwerk", name: "Netzwerk", like: "Ein Netzwerk ist wie die Post: mit Adressen, Wegen und Verteilzentren.", fall: "target", how: "IP-Adressen, DNS, Router, WLAN", attacks: ["Mitlesen", "DNS-Spoofing", "DDoS"],
       q: "Du tippst eine Webadresse ein. Was macht DNS?",
       a: ["Es verschlüsselt deine Eingaben", "Es findet die IP-Adresse zum Namen", "Es blockiert gefährliche Seiten"], right: 1,
       why: "DNS ist das Telefonbuch des Internets. Fälscht jemand den Eintrag, landest du trotz richtiger Adresse auf dem falschen Server. Das nennt man DNS-Spoofing." },
-    { id: "system", name: "Betriebssystem", how: "Prozesse, Benutzerrechte, Updates", attacks: ["Ransomware", "Trojaner", "Rechteausweitung"],
+    { id: "system", name: "Betriebssystem", like: "Das Betriebssystem ist der Hausmeister: Es verteilt Räume, Schlüssel und Strom.", fall: "wannacry", how: "Prozesse, Benutzerrechte, Updates", attacks: ["Ransomware", "Trojaner", "Rechteausweitung"],
       q: "Ransomware hat deine Dateien verschlüsselt. Was hilft dir am zuverlässigsten?",
       a: ["Ein Backup, das nicht angeschlossen war", "Das Lösegeld zahlen", "Den Rechner neu starten"], right: 0,
       why: "Ransomware verschlüsselt auch angeschlossene Laufwerke. Nur ein getrenntes Backup bleibt heil. Nach einer Zahlung gibt es keine Garantie, dass du deine Daten zurückbekommst." },
-    { id: "hardware", name: "Hardware", how: "Prozessor, Arbeitsspeicher, Firmware", attacks: ["USB-Fallen", "Diebstahl", "Manipulation"],
+    { id: "hardware", name: "Hardware", like: "Die Hardware ist das Haus selbst: Wände, Leitungen und Türen.", fall: "mirai", how: "Prozessor, Arbeitsspeicher, Firmware", attacks: ["USB-Fallen", "Diebstahl", "Manipulation"],
       q: "Auf dem Parkplatz liegt ein USB-Stick. Wohin damit?",
       a: ["Kurz einstecken, um den Besitzer zu finden", "Nur am privaten Rechner öffnen", "Ungeöffnet bei der IT oder im Fundbüro abgeben"], right: 2,
       why: "Ein präparierter Stick kann sich als Tastatur ausgeben und in Sekunden Befehle eintippen. Dafür musst du keine Datei öffnen, Einstecken reicht." },
@@ -90,13 +90,15 @@
     $("panel").hidden = false;
     $("hero").classList.add("focus");
     $("p-name").textContent = l.name;
+    $("p-like").textContent = l.like;
     $("p-how").textContent = l.how;
     $("p-attack").textContent = l.attacks.join(", ");
     $("p-q").textContent = l.q;
     $("p-answers").innerHTML = l.a.map((a) => `<button type="button" class="answer">${a}</button>`).join("");
     [...$("p-answers").children].forEach((b, n) => b.addEventListener("click", () => answer(n, b)));
     $("p-feedback").textContent = "";
-    $("p-next").hidden = true;
+    $("p-next").hidden = $("p-case").hidden = true;
+    $("p-case").href = `#fall-${l.fall}`;
     if (ok) showSolved();
     if (tower) tower.select(i);
     scrollTo({ top: 0 });
@@ -133,7 +135,7 @@
     const l = LAYERS[current], next = nextOpen(current);
     [...$("p-answers").children].forEach((b, n) => { b.disabled = true; b.className = `answer ${n === l.right ? "right" : "off"}`; });
     $("p-feedback").textContent = `Richtig. ${l.why}`;
-    $("p-next").hidden = false;
+    $("p-next").hidden = $("p-case").hidden = false;
     $("p-next").textContent = next < 0 ? "Turm ansehen" : `Weiter: ${LAYERS[next].name}`;
   }
 

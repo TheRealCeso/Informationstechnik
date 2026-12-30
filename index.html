@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bollwerk: IT und Cyber Security lernen</title>
-  <meta name="claude:search" content="Startseite einer deutschen Lern-App für IT und Cyber Security. Ein 3D-Turm aus sechs Ebenen, vom Menschen bis zur Hardware, wird von Viren angegriffen. Man sichert jede Ebene mit einer Quizfrage. Dazu gibt es 30 Aufgaben, etwa Code knacken, Bits schalten und Firewall spielen. Gelber Grund, weiße und blaue Platten, rote Viren.">
+  <meta name="claude:search" content="Startseite einer deutschen Lern-App für IT und Cyber Security. Ein 3D-Turm aus sechs Ebenen, vom Menschen bis zur Hardware, wird von Viren angegriffen. Man sichert jede Ebene mit einer Quizfrage. Dazu: zwölf echte Cyber-Fälle auf dem Weg vom Laien zum Boss, ein Endgegner und 30 Aufgaben. Gelber Grund, weiße und blaue Platten, rote Viren.">
   <meta name="description" content="Lerne IT und Cyber Security: Sichere sechs Ebenen, vom Menschen bis zur Hardware, gegen Angriffe.">
   <meta name="theme-color" content="#ffc91f">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffc91f'/%3E%3Cpath d='M16 5l11 5-11 5L5 10z' fill='%231238ff'/%3E%3Cpath d='M5 16l11 5 11-5M5 22l11 5 11-5' fill='none' stroke='%2317140c' stroke-width='2.6'/%3E%3C/svg%3E">
@@ -18,10 +18,11 @@
       <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4l12 5.5L16 15 4 9.500z" fill="#1238ff"/><path d="M4 16l12 5.500L28 16M4 22.500L16 28l12-5.500" fill="none" stroke="currentColor" stroke-width="3"/></svg>Bollwerk</a>
     <nav aria-label="Hauptnavigation">
       <a href="#start">Turm</a>
+      <a href="#weg">Zum Boss</a>
       <a href="#aufgaben">Aufgaben</a>
       <a href="#ernstfall">Ernstfall</a>
     </nav>
-    <p class="progress t-only"><span id="t-progress"></span></p>
+    <p class="progress app-only" id="view-progress"></p>
     <p class="progress home-only"><span id="progress-text"></span><span class="progress-bar" id="progress-bar" aria-hidden="true"></span></p>
   </header>
 
@@ -39,6 +40,7 @@
         <div id="panel" hidden>
           <button type="button" class="back" id="p-back">Zurück zum ganzen Turm</button>
           <h2 id="p-name" tabindex="-1"></h2>
+          <p class="p-like" id="p-like"></p>
           <dl>
             <div><dt>So funktioniert es</dt><dd id="p-how"></dd></div>
             <div><dt>So wird es angegriffen</dt><dd id="p-attack"></dd></div>
@@ -47,6 +49,7 @@
           <div class="answers" id="p-answers"></div>
           <p class="feedback" id="p-feedback" role="status"></p>
           <button type="button" class="btn" id="p-next" hidden></button>
+          <a class="p-case" id="p-case" href="#weg" hidden>Echter Fall dazu</a>
         </div>
       </div>
 
@@ -56,6 +59,15 @@
         <div class="labels" id="labels" role="group" aria-label="Ebenen des Turms"></div>
         <p class="status"><span id="score">0 abgewehrt, 0 durchgekommen</span><button type="button" id="pause"></button></p>
       </div>
+    </section>
+
+    <section class="way" id="lernweg" aria-labelledby="way-title">
+      <div class="way-text">
+        <h2 id="way-title">Vom Laien zum Boss</h2>
+        <p>Zwölf Cyber-Fälle, die wirklich passiert sind, erklärt mit Beispielen aus dem Alltag. Du brauchst kein Vorwissen. Oben wartet der Endgegner.</p>
+        <a class="btn" id="way-go" href="#weg">Weg starten</a>
+      </div>
+      <div id="home-stairs"></div>
     </section>
 
     <section class="more" id="lernen" aria-labelledby="more-title">
@@ -88,9 +100,95 @@
     <p class="t-where" id="t-where"></p>
     <h1 id="t-name" tabindex="-1"></h1>
     <p class="question" id="t-q"></p>
+    <details class="t-tip" id="t-tip"><summary>Einfach erklärt</summary><p id="t-tip-text"></p></details>
     <div id="t-area"></div>
     <p class="t-note" id="t-note" role="status"></p>
     <a class="btn" id="t-next" href="#aufgaben" hidden></a>
+  </main>
+
+  <main id="path" class="w-page" hidden>
+    <div class="w-top">
+      <div class="w-text">
+        <h1 id="w-title" tabindex="-1">Vom Laien zum Boss</h1>
+        <p class="lead" id="w-lead"></p>
+        <a class="btn" id="w-go" href="#weg"></a>
+      </div>
+      <div id="w-stairs"></div>
+    </div>
+    <div id="w-stages"></div>
+    <section class="w-boss">
+      <h2>Der Endgegner</h2>
+      <p id="w-boss-text"></p>
+      <a class="push red" href="#endgegner"><span>Herausfordern</span></a>
+    </section>
+  </main>
+
+  <main id="case" hidden>
+    <div id="c-top">
+      <div class="c-head">
+        <a class="back" href="#weg">Alle Fälle</a>
+        <p id="c-meta"></p>
+        <h1 id="c-title" tabindex="-1"></h1>
+      </div>
+      <div class="c-art" id="c-art"></div>
+    </div>
+    <div class="c-body">
+      <div class="c-story" id="c-story"></div>
+      <h2>Jetzt bist du dran</h2>
+      <p class="question" id="c-q"></p>
+      <div id="c-a"></div>
+      <p id="c-note" role="status"></p>
+
+      <div id="c-more" hidden>
+        <h2>So ging es aus</h2>
+        <p class="c-story" id="c-after"></p>
+        <div class="c-like">
+          <h2>Stell dir vor</h2>
+          <p id="c-like"></p>
+        </div>
+        <p class="c-word"><b id="c-word"></b><span id="c-word-text"></span></p>
+        <h2>Hast du es verstanden?</h2>
+        <p class="question" id="c-check-q"></p>
+        <div id="c-check-a"></div>
+        <p id="c-check-note" role="status"></p>
+      </div>
+
+      <div id="c-end" hidden>
+        <div class="c-rank" id="c-rank" role="status" hidden><strong id="c-rank-text"></strong></div>
+        <h2>Das machst du ab heute</h2>
+        <ul class="c-tips" id="c-tips"></ul>
+        <a class="btn" id="c-next" href="#weg"></a>
+        <h3>Quellen</h3>
+        <ul class="c-src" id="c-src"></ul>
+      </div>
+    </div>
+  </main>
+
+  <main id="boss" class="b-page" hidden>
+    <div class="b-virus" id="b-virus"></div>
+    <div class="b-panel">
+      <a class="back" href="#weg">Alle Fälle</a>
+      <div class="b-hud" id="b-hud" hidden><span class="b-shields" id="b-shields" role="img"></span><b id="b-status"></b></div>
+      <div id="b-intro">
+        <h1 id="b-title" tabindex="-1">Freitag, 16:40 Uhr</h1>
+        <p class="lead">Du leitest die IT von Nordlicht Möbel, 400 Leute verlassen sich auf dich. Gleich geht alles schief. Jede gute Entscheidung kostet den Virus einen Stachel, jeder Fehler dich einen Schild.</p>
+        <button type="button" class="btn" id="b-start">Kampf beginnen</button>
+        <p class="b-small">Die Firma ist erfunden. Die Tricks sind echt.</p>
+      </div>
+      <div id="b-play" hidden>
+        <p class="b-time" id="b-time"></p>
+        <h2 id="b-q" tabindex="-1"></h2>
+        <div id="b-a"></div>
+        <p id="b-note" role="status"></p>
+        <button type="button" class="btn" id="b-next" hidden></button>
+      </div>
+      <div id="b-over" hidden>
+        <h1 id="b-over-title" tabindex="-1"></h1>
+        <p class="lead" id="b-over-text"></p>
+        <button type="button" class="btn" id="b-again"></button>
+        <a class="btn ghost" href="#weg">Zu den Fällen</a>
+      </div>
+    </div>
   </main>
 
   <footer class="foot">
@@ -98,9 +196,12 @@
     <button type="button" id="reset">Fortschritt löschen</button>
   </footer>
 
+  <script src="kit.js"></script>
   <script src="vendor/three.min.js"></script>
   <script src="tower.js"></script>
   <script src="app.js"></script>
   <script src="tasks.js"></script>
+  <script src="cases.js"></script>
+  <script src="path.js"></script>
 </body>
 </html>
